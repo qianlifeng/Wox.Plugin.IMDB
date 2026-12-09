@@ -1,0 +1,259 @@
+{
+  "Id": "9d778a44-0185-4cd5-81eb-b7b019fd7c3f",
+  "Name": "IMDB",
+  "Author": "qianlifeng",
+  "Version": "2.0.0",
+  "MinWoxVersion": "2.5.2",
+  "Description": "Search TMDB movies and TV, with posters and ratings",
+  "Icon": "relative:images/app.svg",
+  "TriggerKeywords": [
+    "imdb"
+  ],
+  "TriggerQueryHints": {
+    "imdb": {
+      "Elements": [
+        {
+          "Id": "title",
+          "Kind": "argument",
+          "Placeholder": "i18n:query_placeholder",
+          "Required": true
+        }
+      ]
+    }
+  },
+  "Runtime": "WASM",
+  "Website": "https://github.com/qianlifeng/Wox.Plugin.IMDB",
+  "Entry": "wox_plugin_imdb.wasm",
+  "SupportedOS": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
+  "Lifecycle": {
+    "Mode": "on_demand"
+  },
+  "Permissions": {
+    "Network": [
+      "api.themoviedb.org",
+      "image.tmdb.org"
+    ],
+    "Capabilities": [
+      "open_url",
+      "clipboard_write",
+      "plugin_tools"
+    ]
+  },
+  "Features": [
+    {
+      "Name": "debounce",
+      "Params": {
+        "IntervalMs": 350
+      }
+    },
+    {
+      "Name": "ignoreAutoScore",
+      "Params": {}
+    }
+  ],
+  "SettingDefinitions": [
+    {
+      "Type": "password",
+      "IsPlatformSpecific": false,
+      "Value": {
+        "Key": "tmdb_key",
+        "Label": "TMDB API key",
+        "DefaultValue": "",
+        "Tooltip": "i18n:tmdb_key_tip",
+        "Validators": [
+          {
+            "Type": "not_empty",
+            "Value": {}
+          }
+        ]
+      }
+    }
+  ],
+  "QueryRequirements": {
+    "AnyQuery": [
+      {
+        "SettingKey": "tmdb_key",
+        "Message": "i18n:key_required"
+      }
+    ]
+  },
+  "PluginTools": [
+    {
+      "Name": "search",
+      "Description": "i18n:tool_search",
+      "InputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "all",
+              "movie",
+              "series"
+            ]
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "OutputSchema": {
+        "type": "object",
+        "properties": {
+          "titles": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "titles",
+          "total"
+        ]
+      },
+      "Annotations": {
+        "ReadOnly": true,
+        "Destructive": false,
+        "Idempotent": true,
+        "RequiresUI": false
+      },
+      "Handler": "search"
+    },
+    {
+      "Name": "details",
+      "Description": "i18n:tool_details",
+      "InputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 9,
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "OutputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "Annotations": {
+        "ReadOnly": true,
+        "Destructive": false,
+        "Idempotent": true,
+        "RequiresUI": false
+      },
+      "Handler": "details"
+    }
+  ],
+  "I18n": {
+    "en_US": {
+      "key_required": "Configure your TMDB API key in IMDB plugin settings.",
+      "query_placeholder": "Title, IMDb ID or IMDb link",
+      "copy_id": "Copy IMDb ID",
+      "copy_details": "Copy details",
+      "web": "Search on TMDB",
+      "type": "Type",
+      "all": "All",
+      "movie": "Movies",
+      "series": "TV series",
+      "episode": "Episodes",
+      "page": "Page",
+      "empty": "No titles found",
+      "empty_sub": "Try another title or change the type / page filter",
+      "error": "Source request failed",
+      "invalid_key": "Invalid or inactive key. Check IMDB plugin settings.",
+      "quota": "Source request limit reached. Try again later.",
+      "network": "Cannot reach the source. Check your connection and try again.",
+      "invalid_data": "The source returned an unexpected response.",
+      "plot": "Plot",
+      "genre": "Genre",
+      "runtime": "Runtime",
+      "released": "Released",
+      "director": "Director",
+      "writer": "Writer",
+      "actors": "Cast",
+      "seasons": "Seasons",
+      "source": "Data and posters: TMDB.",
+      "tool_search": "Search TMDB movies and TV series.",
+      "tool_details": "Get TMDB movie or TV details by IMDb or TMDB ID.",
+      "tmdb_key_tip": "Get an API key (v3) at [TMDB API settings](https://www.themoviedb.org/settings/api). An API Read Access Token is also supported.",
+      "open_tmdb": "Open on TMDB",
+      "copy_tmdb": "Copy TMDB link",
+      "tmdb_rating": "TMDB rating",
+      "tmdb_language": "en-US"
+    },
+    "zh_CN": {
+      "key_required": "请在 IMDB 插件设置中填写 TMDB API key。",
+      "query_placeholder": "作品名称、IMDb 编号或 IMDb 链接",
+      "copy_id": "复制 IMDb 编号",
+      "copy_details": "复制详情",
+      "web": "在 TMDB 搜索",
+      "type": "类型",
+      "all": "全部",
+      "movie": "电影",
+      "series": "剧集",
+      "episode": "单集",
+      "page": "页码",
+      "empty": "没有找到作品",
+      "empty_sub": "尝试其他名称，或调整类型和页码筛选",
+      "error": "数据源请求失败",
+      "invalid_key": "Key 无效或未激活，请检查 IMDB 插件设置。",
+      "quota": "数据源请求配额已用完，请稍后重试。",
+      "network": "无法连接数据源，请检查网络后重试。",
+      "invalid_data": "数据源返回了异常数据。",
+      "plot": "剧情",
+      "genre": "类型",
+      "runtime": "片长",
+      "released": "上映日期",
+      "director": "导演",
+      "writer": "编剧",
+      "actors": "演员",
+      "seasons": "季数",
+      "source": "数据及海报：TMDB。",
+      "tool_search": "搜索 TMDB 电影和电视剧。",
+      "tool_details": "通过 IMDb 或 TMDB 编号获取电影、电视剧详情。",
+      "tmdb_key_tip": "在 [TMDB API 设置](https://www.themoviedb.org/settings/api) 获取 API key（v3），也支持填写 API Read Access Token。",
+      "open_tmdb": "在 TMDB 打开",
+      "copy_tmdb": "复制 TMDB 链接",
+      "tmdb_rating": "TMDB 评分",
+      "tmdb_language": "zh-CN"
+    }
+  }
+}
